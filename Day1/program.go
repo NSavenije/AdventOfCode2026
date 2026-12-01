@@ -43,19 +43,19 @@ func findTailN(counts map[int]int, n int, f func(int, int) bool) (int, int, int)
 	a, b, c := getInit(f), getInit(f), getInit(f)
 	akey, bkey, ckey := -1, -1, -1
 	for key, value := range counts {
-		if apply(f, value, a) {
+		if f(value, a) {
 			c = b
 			b = a
 			a = value
 			ckey = bkey
 			bkey = akey
 			akey = key
-		} else if apply(f, value, b) {
+		} else if f(value, b) {
 			c = b
 			b = value
 			ckey = bkey
 			bkey = key
-		} else if apply(f, value, c) {
+		} else if f(value, c) {
 			c = value
 			ckey = key
 		}
@@ -63,12 +63,8 @@ func findTailN(counts map[int]int, n int, f func(int, int) bool) (int, int, int)
 	return akey, bkey, ckey
 }
 
-func apply(f func(int, int) bool, a, b int) bool {
-	return f(a, b)
-}
-
 func getInit(f func(int, int) bool) int {
-	if apply(f, 1, 0) {
+	if f(1, 0) {
 		return math.MinInt
 	}
 	return math.MaxInt
