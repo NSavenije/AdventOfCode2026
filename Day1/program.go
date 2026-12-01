@@ -15,30 +15,30 @@ func main() {
 		log.Fatalf("failed to read input file: %s", err)
 	}
 
-	counts := map[int]int{}
+	freqs := map[int]int{}
 	for _, line := range lines {
-		amount, err := strconv.Atoi(line)
+		key, err := strconv.Atoi(line)
 		if err != nil {
-			log.Fatalf("invalid amount in line %q: %s", line, err)
+			log.Fatalf("invalid key in line %q: %s", line, err)
 		}
-		counts[amount]++
+		freqs[key]++
 	}
 
-	fmt.Println(solve(counts, func(a, b int) bool { return a > b }))
-	fmt.Println(solve(counts, func(a, b int) bool { return a < b }))
+	fmt.Println(solve(freqs, func(a, b int) bool { return a > b }))
+	fmt.Println(solve(freqs, func(a, b int) bool { return a < b }))
 }
 
-func solve(counts map[int]int, f func(int, int) bool) int {
-	return fold(func(a, b int) int { return a * b }, 1, findTailN(counts, 3, f))
+func solve(freqs map[int]int, f func(int, int) bool) int {
+	return fold(func(a, b int) int { return a * b }, 1, findTailN(freqs, 3, f))
 }
 
-func findTailN(counts map[int]int, n int, compare func(int, int) bool) []int {
-	keys := make([]int, 0, len(counts))
-	for k := range counts {
+func findTailN(freqs map[int]int, n int, compare func(int, int) bool) []int {
+	keys := make([]int, 0, len(freqs))
+	for k := range freqs {
 		keys = append(keys, k)
 	}
 	sort.Slice(keys, func(i, j int) bool {
-		return compare(counts[keys[i]], counts[keys[j]])
+		return compare(freqs[keys[i]], freqs[keys[j]])
 	})
 	return keys[:min(n, len(keys))]
 }
