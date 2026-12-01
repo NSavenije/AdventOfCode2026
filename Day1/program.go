@@ -23,23 +23,15 @@ func main() {
 		counts[amount]++
 	}
 
-	log.Println(part1(counts))
-	log.Println(part2(counts))
+	log.Println(solve(counts, func(a, b int) bool { return a > b }))
+	log.Println(solve(counts, func(a, b int) bool { return a < b }))
 }
 
-func part1(counts map[int]int) int {
-	gt := func(a, b int) bool { return a > b }
-	akey, bkey, ckey := findTailN(counts, 3, gt)
-	return akey * bkey * ckey
+func solve(counts map[int]int, f func(int, int) bool) int {
+	return fold(func(a, b int) int { return a * b }, 1, findTailN(counts, 3, f))
 }
 
-func part2(counts map[int]int) int {
-	lt := func(a, b int) bool { return a < b }
-	akey, bkey, ckey := findTailN(counts, 3, lt)
-	return akey * bkey * ckey
-}
-
-func findTailN(counts map[int]int, n int, f func(int, int) bool) (int, int, int) {
+func findTailN(counts map[int]int, n int, f func(int, int) bool) []int {
 	a, b, c := getInit(f), getInit(f), getInit(f)
 	akey, bkey, ckey := -1, -1, -1
 	for key, value := range counts {
@@ -60,7 +52,15 @@ func findTailN(counts map[int]int, n int, f func(int, int) bool) (int, int, int)
 			ckey = key
 		}
 	}
-	return akey, bkey, ckey
+	return []int{akey, bkey, ckey}
+}
+
+func fold(f func(int, int) int, init int, xs []int) int {
+	acc := init
+	for _, x := range xs {
+		acc = f(acc, x)
+	}
+	return acc
 }
 
 func getInit(f func(int, int) bool) int {
