@@ -29,7 +29,12 @@ func main() {
 }
 
 func solve(freqs map[int]int, f func(int, int) bool) int {
-	return fold(func(a, b int) int { return a * b }, 1, findTailN(freqs, 3, f))
+	xs := findTailN(freqs, 3, f)
+	acc := 1
+	for _, x := range xs {
+		acc = acc * x
+	}
+	return acc
 }
 
 func findTailN(freqs map[int]int, n int, compare func(int, int) bool) []int {
@@ -41,12 +46,4 @@ func findTailN(freqs map[int]int, n int, compare func(int, int) bool) []int {
 		return compare(freqs[keys[i]], freqs[keys[j]])
 	})
 	return keys[:min(n, len(keys))]
-}
-
-func fold(f func(int, int) int, init int, xs []int) int {
-	acc := init
-	for _, x := range xs {
-		acc = f(acc, x)
-	}
-	return acc
 }
