@@ -13,41 +13,33 @@ func main() {
 	}
 
 	instructions := lines[0]
-	indices := map[rune]int{}
-	indices['r'] = 0
-	indices['o'] = 1
-	indices['y'] = 2
-	indices['g'] = 3
-	indices['b'] = 4
-	indices['v'] = 5
-	distance := 0
-	this := 'r'
+	indices := map[rune]int{'r': 0, 'o': 1, 'y': 2, 'g': 3, 'b': 4, 'v': 5}
+	part1 := 0
+	current := 'r'
 	freqs := map[rune]int{}
 	for _, next := range instructions {
 		freqs[next]++
 		nextIndex := indices[next]
-		thisIndex := indices[this]
-		distMod := nextIndex - thisIndex
+		currentIndex := indices[current]
+		distMod := nextIndex - currentIndex
 		if distMod <= 0 {
 			distMod = distMod + 6
 		}
-		distance += distMod
-		this = next
+		part1 += distMod
+		current = next
 	}
 
-	fmt.Println(distance)
-	distance = 0
-	distance += freqs['r'] * 6
-	distance += 5
-	distance += (freqs['v'] - 1) * 6
-	distance += 4
-	distance += (freqs['g'] - 1) * 6
-	distance += 5
-	distance += (freqs['y'] - 1) * 6
-	distance += 5
-	distance += (freqs['o'] - 1) * 6
-	fmt.Println(distance)
+	fmt.Println(part1)
+	part2 := 0
+	part2 += freqs['r'] * 6
+	part2 += 5
+	part2 += (freqs['v'] - 1) * 6
+	part2 += 4
+	part2 += (freqs['g'] - 1) * 6
+	part2 += 5
+	part2 += (freqs['y'] - 1) * 6
+	part2 += 5
+	part2 += (freqs['o'] - 1) * 6
+	fmt.Println(part2)
 
 }
-
-// (286 + 107 + 206 + 195 + 181) * 6 + 19
