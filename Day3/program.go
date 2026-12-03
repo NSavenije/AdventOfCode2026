@@ -11,26 +11,33 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to read input file: %s", err)
 	}
-	count := 0
+	part1 := 0
+	part2 := 0
 	for y, line := range lines {
 		for x, col := range line {
 			if col == '#' {
-				count += findSquare(lines, x, y)
+				part1 += findSquare(lines, x, y, false)
+				part2 += findSquare(lines, x, y, true)
 			}
 		}
 	}
 
-	fmt.Println(count)
+	fmt.Println(part1)
+	fmt.Println(part2)
 }
 
-func findSquare(lines [][]rune, x int, y int) int {
+func findSquare(lines [][]rune, x int, y int, rotate bool) int {
 	max := x
 	if y > max {
 		max = y
 	}
+	maxRotate := 1
+	if rotate == true {
+		maxRotate = len(lines)
+	}
 	count := 0
 	for i := 1; i < len(lines)-max; i++ {
-		for rot := 0; rot <= 1000; rot++ {
+		for rot := 0; rot < maxRotate; rot++ {
 			if !inBounds(lines, y+i, x-rot) || !inBounds(lines, y+rot, x+i) || !inBounds(lines, y+i+rot, x+i-rot) {
 				continue
 			}
