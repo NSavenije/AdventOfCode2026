@@ -39,7 +39,7 @@ func findSquare(lines [][]rune, x int, y int, rotate bool) int {
 	for i := 1; i < len(lines)-max; i++ {
 		for rot := 0; rot < maxRotate; rot++ {
 			if !inBounds(lines, y+i, x-rot) || !inBounds(lines, y+rot, x+i) || !inBounds(lines, y+i+rot, x+i-rot) {
-				continue
+				break
 			}
 			if lines[y+i][x-rot] == '#' && lines[y+rot][x+i] == '#' && lines[y+i+rot][x+i-rot] == '#' {
 
