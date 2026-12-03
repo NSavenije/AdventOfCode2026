@@ -30,9 +30,25 @@ func findSquare(lines [][]rune, x int, y int) int {
 	}
 	count := 0
 	for i := 1; i < len(lines)-max; i++ {
-		if lines[y+i][x] == '#' && lines[y][x+i] == '#' && lines[y+i][x+i] == '#' {
-			count++
+		for rot := 0; rot <= 1000; rot++ {
+			if !inBounds(lines, y+i, x-rot) || !inBounds(lines, y+rot, x+i) || !inBounds(lines, y+i+rot, x+i-rot) {
+				continue
+			}
+			if lines[y+i][x-rot] == '#' && lines[y+rot][x+i] == '#' && lines[y+i+rot][x+i-rot] == '#' {
+
+				count++
+			}
 		}
 	}
 	return count
+}
+
+func inBounds(lines [][]rune, y int, x int) bool {
+	if y < 0 || y >= len(lines) {
+		return false
+	}
+	if x < 0 || x >= len(lines[y]) {
+		return false
+	}
+	return true
 }
