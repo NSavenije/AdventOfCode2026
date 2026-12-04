@@ -2,9 +2,9 @@ package main
 
 import (
 	"adventofcode2026/aocinput"
-	"bytes"
 	"fmt"
 	"log"
+	"strings"
 )
 
 func main() {
@@ -13,9 +13,8 @@ func main() {
 		log.Fatalf("failed to read input file: %s", err)
 	}
 	total := 0
-	var buffer bytes.Buffer
+	var buffer strings.Builder
 
-	fmt.Println(buffer.String())
 	for _, line := range lines {
 		total += minInstructions(line)
 		buffer.WriteString(line)
@@ -25,7 +24,7 @@ func main() {
 }
 
 func minInstructions(barcode string) int {
-	// Potential Patters -> everything from the first non-? to the last non-?
+	// Potential Patterns -> everything from the first non-? to the last non-?
 	start := -1
 	end := -1
 	for i, c := range barcode {
@@ -40,7 +39,6 @@ func minInstructions(barcode string) int {
 		return 1
 	}
 
-	// test every Length of sequence from the start
 	for patternLength := 1; patternLength <= (end - start + 1); patternLength++ {
 		pattern := barcode[start : start+patternLength]
 		valid := testPattern(barcode, pattern)
@@ -49,7 +47,7 @@ func minInstructions(barcode string) int {
 		}
 	}
 
-	return len(barcode)
+	panic("unreachable")
 }
 
 func testPattern(code string, pattern string) bool {
