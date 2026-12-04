@@ -39,41 +39,28 @@ func minInstructions(barcode string) int {
 		return 1
 	}
 
-	for patternLength := 1; patternLength <= (end - start + 1); patternLength++ {
-		pattern := barcode[start : start+patternLength]
-		valid := testPattern(barcode, pattern)
-		if valid {
-			return len(pattern)
+	for length := 1; length <= (end - start + 1); length++ {
+		if hasPeriod(barcode, length) {
+			return length
 		}
 	}
 
-	panic("unreachable")
+	panic("unreachable: full-span period always matches")
 }
 
-func testPattern(code string, pattern string) bool {
-	// pattern rgb
-	// code    ??rgbrgbrgbrgb???
-	// start   ^
-
-	for patternStart := 0; patternStart < len(pattern); patternStart++ {
-		patternIndex := patternStart
-		patternBytes := []byte(pattern)
-		failed := false
-		for codeIndex := 0; codeIndex < len(code); codeIndex++ {
-
-			if code[codeIndex] != '?' && code[codeIndex] != patternBytes[patternIndex] {
-				if patternBytes[patternIndex] == '?' {
-					patternBytes[patternIndex] = code[codeIndex]
-				} else {
-					failed = true
-					break
-				}
-			}
-			patternIndex = (patternIndex + 1) % len(patternBytes)
+func hasPeriod(barcode string, length int) bool {
+	known := make([]byte, length)
+	for i := 0; i < len(barcode); i++ {
+		c := barcode[i]
+		if c == '?' {
+			continue
 		}
-		if !failed {
-			return true
+		slot := i % length
+		if known[slot] == 0 {
+			known[slot] = c
+		} else if known[slot] != c {
+			return false
 		}
 	}
-	return false
+	return true
 }
