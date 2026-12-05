@@ -8,6 +8,8 @@ import (
 	"strings"
 )
 
+const maxLen = 4
+
 func main() {
 	lines, err := aocinput.Lines("input.txt")
 	if err != nil {
@@ -15,42 +17,51 @@ func main() {
 	}
 	instructions := strings.Split(lines[0], " ")
 
-	funcs := make([]func(string) string, len(instructions))
-	for i, instruction := range instructions {
-		funcs[i] = parseButton(instruction)
-	}
+	funcs := buildFuncs(instructions)
 
-	results := make(map[string]struct{})
+	part1 := make(map[string]struct{})
+	for a := range funcs {
+		for b := range funcs {
+			for c := range funcs {
+				part1[funcs[c](funcs[b](funcs[a]("0")))] = struct{}{}
+			}
+		}
+	}
+	fmt.Println(sumDigits(part1))
+
+	part2 := make(map[string]struct{})
 	queue := []string{"0"}
 	for len(queue) > 0 {
 		current := queue[0]
 		for f := range funcs {
 			res := funcs[f](current)
-			if _, ok := results[res]; !ok {
+			if len(res) > maxLen {
+				continue
+			}
+			if _, ok := part2[res]; !ok {
 				queue = append(queue, res)
-				results[res] = struct{}{}
+				part2[res] = struct{}{}
 			}
 		}
 		queue = queue[1:]
 	}
-
-	total := 0
-	for str := range results {
-		num, _ := strconv.Atoi(str)
-		total += num
-	}
-	fmt.Println(total)
+	fmt.Println(sumDigits(part2))
 }
 
-const maxLen = 4
-
-// capLen rejects a result that grew past the display's digit limit,
-// returning the unchanged value instead (matches the puzzle's button behavior).
-func capLen(disp, res string) string {
-	if len(res) > maxLen {
-		return disp
+func sumDigits(results map[string]struct{}) int {
+	total := 0
+	for str := range results {
+		total += unsafeAtoi(str)
 	}
-	return res
+	return total
+}
+
+func buildFuncs(instructions []string) []func(string) string {
+	funcs := make([]func(string) string, len(instructions))
+	for i, instruction := range instructions {
+		funcs[i] = parseButton(instruction)
+	}
+	return funcs
 }
 
 func parseButton(button string) func(string) string {
@@ -62,9 +73,9 @@ func parseButton(button string) func(string) string {
 	case button == "bksp":
 		return bksp
 	case strings.HasPrefix(button, "*"):
-		return multBy(atoi(button[1:]))
+		return multBy(unsafeAtoi(button[1:]))
 	case strings.HasPrefix(button, "/"):
-		return divBy(atoi(button[1:]))
+		return divBy(unsafeAtoi(button[1:]))
 	case strings.Contains(button, "->"):
 		from, to, _ := strings.Cut(button, "->")
 		return replaceDigits(from, to)
@@ -73,7 +84,7 @@ func parseButton(button string) func(string) string {
 	}
 }
 
-func atoi(s string) int {
+func unsafeAtoi(s string) int {
 	val, _ := strconv.Atoi(s)
 	return val
 }
@@ -86,21 +97,18 @@ func bksp(disp string) string {
 }
 
 func oct(disp string) string {
-	val, _ := strconv.Atoi(disp)
-	return capLen(disp, fmt.Sprintf("%o", val))
+	return fmt.Sprintf("%o", unsafeAtoi(disp))
 }
 
 func multBy(factor int) func(string) string {
 	return func(disp string) string {
-		val, _ := strconv.Atoi(disp)
-		return capLen(disp, strconv.Itoa(val*factor))
+		return strconv.Itoa(unsafeAtoi(disp) * factor)
 	}
 }
 
 func divBy(divisor int) func(string) string {
 	return func(disp string) string {
-		val, _ := strconv.Atoi(disp)
-		return strconv.Itoa(val / divisor)
+		return strconv.Itoa(unsafeAtoi(disp) / divisor)
 	}
 }
 
@@ -113,8 +121,8 @@ func replaceDigits(from, to string) func(string) string {
 func appendDigits(digits string) func(string) string {
 	return func(disp string) string {
 		if disp == "0" {
-			return capLen(disp, digits)
+			return digits
 		}
-		return capLen(disp, disp+digits)
+		return disp + digits
 	}
 }
