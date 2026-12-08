@@ -3,7 +3,8 @@ package main
 import (
 	"adventofcode2026/aocinput"
 	"log"
-	"slices"
+	"math"
+	"sort"
 	"strconv"
 )
 
@@ -15,25 +16,36 @@ func main() {
 	seed := lines[0]
 	start := atoi(lines[1]) + 100000000000000
 	length := atoi(lines[2])
-	step := 1
-	for len(seed) < start+length {
-		index := step - 1
-		size := step
-		seed += reverseString(seed[index : index+size])
-		step++
+
+	result := make([]byte, length)
+	for i := range length {
+		result[i] = resolveChar(seed, start-1+i)
 	}
-
-	println(seed[start-1 : start+length-1])
+	println(string(result))
 }
 
-func resolve(p int) byte {
-	1(1+)
+func resolveChar(seed string, p int) byte {
+	lenseed := len(seed)
+	for p >= lenseed {
+		bound := 2 * int(math.Sqrt(float64(p)))
+		i := sort.Search(bound, func(i int) bool {
+			return lengthAtStep(lenseed, i) > p
+		})
+
+		lenBefore := lengthAtStep(lenseed, i-1)
+		offset := p - lenBefore
+		// abcdeaCB
+		//        ^
+		// index 1 of block 2
+		// p = 2 * (2-1) - 1
+		// p = 1
+		p = 2*(i-1) - offset
+	}
+	return seed[p]
 }
 
-func reverseString(s string) string {
-	r := []rune(s)
-	slices.Reverse(r)
-	return string(r)
+func lengthAtStep(l int, i int) int {
+	return l + i*(i+1)/2
 }
 
 func atoi(s string) int {
