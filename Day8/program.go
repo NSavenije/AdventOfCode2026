@@ -14,10 +14,16 @@ func main() {
 		log.Fatalf("failed to read input file: %s", err)
 	}
 	seed := lines[0]
-	start := atoi(lines[1]) + 100000000000000
+	start := atoi(lines[1])
 	length := atoi(lines[2])
 
 	result := make([]byte, length)
+	for i := range length {
+		result[i] = resolveChar(seed, start-1+i)
+	}
+	println(string(result))
+	start = atoi(lines[1]) + 100000000000000
+
 	for i := range length {
 		result[i] = resolveChar(seed, start-1+i)
 	}
